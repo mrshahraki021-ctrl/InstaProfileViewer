@@ -3,8 +3,8 @@ const input = document.querySelector("#username");
 const button = document.querySelector("#search-button");
 const message = document.querySelector("#message");
 const result = document.querySelector("#result");
-
-const numberFormat = new Intl.NumberFormat("fa-IR");
+const avatar = document.querySelector("#avatar");
+const downloadLink = document.querySelector("#download-link");
 
 function showMessage(text, type = "error") {
   message.textContent = text;
@@ -21,6 +21,11 @@ function setLoading(loading) {
   button.disabled = loading;
   button.classList.toggle("loading", loading);
 }
+
+avatar.addEventListener("error", () => {
+  result.hidden = true;
+  showMessage("عکس این حساب پیدا نشد یا سرویس فعلاً نمی‌تواند آن را دریافت کند. نام کاربری را بررسی کن و دوباره تلاش کن.");
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -40,14 +45,10 @@ form.addEventListener("submit", async (event) => {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "جستجو ناموفق بود.");
 
-    document.querySelector("#avatar").src = data.profile_picture_url || "";
-    document.querySelector("#profile-name").textContent = data.name || data.username;
+    avatar.src = data.profile_picture_url;
+    avatar.alt = `عکس پروفایل @${data.username}`;
     document.querySelector("#profile-username").textContent = "@" + data.username;
-    document.querySelector("#biography").textContent = data.biography || "";
-    document.querySelector("#followers").textContent = data.followers_count == null ? "—" : numberFormat.format(data.followers_count);
-    document.querySelector("#following").textContent = data.follows_count == null ? "—" : numberFormat.format(data.follows_count);
-    document.querySelector("#posts").textContent = data.media_count == null ? "—" : numberFormat.format(data.media_count);
-    document.querySelector("#download-link").href = `/download/${encodeURIComponent(data.username)}`;
+    downloadLink.href = `/download/${encodeURIComponent(data.username)}`;
     result.hidden = false;
     result.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (error) {
