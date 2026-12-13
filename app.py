@@ -94,6 +94,56 @@ def profile(username):
         return jsonify({"error": message}), status
 
 
+@app.get("/image/<username>")
+def image(username):
+    """Serve the avatar through this site so mobile browsers do not fetch Instagram directly."""
+    username = normalize_username(username)
+    if not USERNAME_RE.fullmatch(username):
+        return jsonify({"error": "نام کاربری معتبر نیست."}), 400
+
+    try:
+        picture_url = get_profile_picture_url(username)
+        response = requests.get(
+            picture_url,
+            headers={"User-Agent": "Mozilla/5.0 InstaProfileViewer/1.0"},
+            timeout=REQUEST_TIMEOUT,
+            stream=True,
+        )
+        response.raise_for_status()
+
+        content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
+        if not content_type.startswith("image/"):
+            response.close()
+            return jsonify({"error": "تصویر معتبری دریافت نشد."}), 404
+
+        content = BytesIO()
+        total = 0
+        for chunk in response.iter_content(chunk_size=64 * 1024):
+            if not chunk:
+                continue
+            total += len(chunk)
+            if total > MAX_IMAGE_SIZE:
+                response.close()
+                return jsonify({"error": "حجم تصویر بیش از حد مجاز است."}), 413
+            content.write(chunk)
+        response.close()
+
+        if total == 0:
+            return jsonify({"error": "تصویر پروفایل خالی دریافت شد."}), 404
+
+        content.seek(0)
+        return send_file(
+            content,
+            mimetype=content_type,
+            as_attachment=False,
+            max_age=300,
+        )
+    except Exception as exc:
+        message, status = profile_error_message(exc)
+        app.logger.warning("Profile image preview failed for %s: %s", username, exc)
+        return jsonify({"error": message}), status
+
+
 @app.get("/download/<username>")
 def download(username):
     username = normalize_username(username)
