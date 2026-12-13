@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111827">
-  <meta name="description" content="مشاهده و دریافت تصویر پروفایل اینستاگرام از طریق API رسمی Meta">
-  <title>InstaProfileViewer | مشاهده تصویر پروفایل</title>
+  <meta name="description" content="مشاهده و دانلود عکس پروفایل عمومی اینستاگرام با نام کاربری">
+  <title>InstaProfileViewer | عکس پروفایل اینستاگرام</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,43 +18,37 @@
         <span class="brand-mark">IP</span>
         <span>InstaProfile<span class="brand-light">Viewer</span></span>
       </a>
-      <span class="topbar-note">ابزار مشاهده تصویر پروفایل</span>
+      <span class="topbar-note">مشاهده و دریافت عکس پروفایل</span>
     </nav>
 
     <section class="hero">
-      <div class="eyebrow"><span class="status-dot"></span> ساده، سریع و مسئولانه</div>
-      <h1>تصویر پروفایل اینستاگرام را<br><span>مشاهده و دریافت کن</span></h1>
-      <p class="intro">نام کاربری یک حساب عمومی حرفه‌ایِ قابل‌دسترسی از طریق API رسمی Meta را وارد کن.</p>
+      <div class="eyebrow"><span class="status-dot"></span> ساده و سریع</div>
+      <h1>عکس پروفایل اینستاگرام را<br><span>مشاهده و دانلود کن</span></h1>
+      <p class="intro">نام کاربری حساب موردنظر را وارد کن تا تصویر پروفایل در دسترس نمایش داده شود.</p>
 
       <form id="search-form" class="search-form">
         <label class="sr-only" for="username">نام کاربری اینستاگرام</label>
         <span class="at-symbol">@</span>
         <input id="username" name="username" type="text" placeholder="نام کاربری اینستاگرام" autocomplete="off" maxlength="30" required>
         <button id="search-button" type="submit">
-          <span class="button-label">جستجوی پروفایل</span>
+          <span class="button-label">نمایش عکس</span>
           <span class="button-spinner" aria-hidden="true"></span>
         </button>
       </form>
-      <p class="hint">بدون وارد کردن رمز عبور اینستاگرام</p>
+      <p class="hint">نیازی به رمز عبور یا اتصال حساب اینستاگرام نیست.</p>
 
       <div id="message" class="message" role="status" aria-live="polite" hidden></div>
 
       <section id="result" class="result-card" aria-live="polite" hidden>
         <div class="profile-head">
-          <img id="avatar" class="avatar" src="" alt="تصویر پروفایل">
+          <img id="avatar" class="avatar" src="" alt="تصویر پروفایل اینستاگرام">
           <div class="profile-title">
-            <h2 id="profile-name"></h2>
+            <h2>تصویر پروفایل</h2>
             <p id="profile-username"></p>
           </div>
         </div>
-        <p id="biography" class="biography"></p>
-        <div class="stats">
-          <div><strong id="followers">—</strong><span>دنبال‌کننده</span></div>
-          <div><strong id="following">—</strong><span>دنبال‌شونده</span></div>
-          <div><strong id="posts">—</strong><span>پست</span></div>
-        </div>
         <a id="download-link" class="download-link" href="#">
-          <span>دریافت تصویر پروفایل</span><span aria-hidden="true">↓</span>
+          <span>دانلود تصویر پروفایل</span><span aria-hidden="true">↓</span>
         </a>
       </section>
     </section>
@@ -62,14 +56,14 @@
     <section class="notice">
       <div class="notice-icon">i</div>
       <div>
-        <h3>محدودیت دسترسی API رسمی</h3>
-        <p>این ابزار از Business Discovery متا استفاده می‌کند؛ بنابراین فقط حساب‌های عمومی حرفه‌ای واجد شرایط و قابل‌دسترسی برای حساب متصل‌شده را نمایش می‌دهد. حساب خصوصی یا هر حساب شخصی دلخواه قابل جستجو نیست.</p>
+        <h3>درباره دسترسی و محدودیت‌ها</h3>
+        <p>دریافت تصویر از طریق سرویس شخص ثالث Unavatar انجام می‌شود، نه API رسمی Meta. دسترسی به همه حساب‌ها تضمین‌شده نیست و ممکن است حساب خصوصی، محدود یا غیرقابل‌دسترسی نمایش داده نشود. استفاده رایگانِ بدون کلید محدودیت روزانه دارد.</p>
       </div>
     </section>
 
     <footer>
       <span>InstaProfileViewer</span>
-      <span>استفاده مطابق شرایط و مجوزهای Meta</span>
+      <a href="https://unavatar.io" target="_blank" rel="noopener noreferrer">ارائه تصویر توسط Unavatar</a>
     </footer>
   </main>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
