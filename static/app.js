@@ -63,7 +63,7 @@
         throw new Error("پاسخ سرویس کامل نیست. لطفاً کمی بعد دوباره تلاش کن.");
       }
 
-      avatar.src = data.profile_picture_url;
+      avatar.src = `/image/${encodeURIComponent(data.username)}?v=${Date.now()}`;
       avatar.alt = `عکس پروفایل @${data.username}`;
       profileUsername.textContent = "@" + data.username;
       downloadLink.href = `/download/${encodeURIComponent(data.username)}`;
