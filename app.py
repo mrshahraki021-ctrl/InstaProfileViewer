@@ -122,7 +122,16 @@ def download(username):
         content_type = response.headers.get("Content-Type", "")
         if not content_type.startswith("image/"):
             return jsonify({"error": "فایل دریافتی تصویر معتبر نیست."}), 502
-        content = response.content
+        chunks = []
+        total = 0
+        for chunk in response.iter_content(chunk_size=64 * 1024):
+            if not chunk:
+                continue
+            total += len(chunk)
+            if total > 10 * 1024 * 1024:
+                return jsonify({"error": "حجم تصویر بیش از حد مجاز است."}), 413
+            chunks.append(chunk)
+        content = b"".join(chunks)
     except requests.RequestException:
         return jsonify({"error": "دریافت تصویر از سرویس Meta ناموفق بود."}), 502
 
