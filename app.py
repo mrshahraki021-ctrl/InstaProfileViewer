@@ -1,72 +1,25 @@
-import os
 import re
-from urllib.parse import urlparse
+from io import BytesIO
+from mimetypes import guess_extension
 
 import requests
-from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request, send_file
-from io import BytesIO
-
-load_dotenv()
+from flask import Flask, jsonify, render_template, send_file
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 
 USERNAME_RE = re.compile(r"^[A-Za-z0-9._]{1,30}$")
-GRAPH_VERSION = os.getenv("META_GRAPH_VERSION", "v23.0")
-GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_VERSION}"
-REQUEST_TIMEOUT = 15
+UNAVATAR_BASE = "https://unavatar.io/instagram"
+REQUEST_TIMEOUT = 20
+MAX_IMAGE_SIZE = 10 * 1024 * 1024
 
 
-class InstagramAPIError(Exception):
-    pass
+def normalize_username(value: str) -> str:
+    return value.strip().lstrip("@")
 
 
-def get_profile(username: str) -> dict:
-    token = os.getenv("META_ACCESS_TOKEN", "").strip()
-    account_id = os.getenv("IG_BUSINESS_ACCOUNT_ID", "").strip()
-    if not token or not account_id:
-        raise InstagramAPIError(
-            "تنظیمات API کامل نیست. مدیر سایت باید META_ACCESS_TOKEN و "
-            "IG_BUSINESS_ACCOUNT_ID را در متغیرهای محیطی تنظیم کند."
-        )
-
-    fields = (
-        f"business_discovery.username({username})"
-        "{username,name,profile_picture_url,followers_count,"
-        "follows_count,media_count,biography,website}"
-    )
-    try:
-        response = requests.get(
-            f"{GRAPH_BASE}/{account_id}",
-            params={"fields": fields, "access_token": token},
-            timeout=REQUEST_TIMEOUT,
-        )
-    except requests.RequestException as exc:
-        raise InstagramAPIError("ارتباط با سرویس Meta برقرار نشد. دوباره تلاش کنید.") from exc
-
-    try:
-        payload = response.json()
-    except ValueError as exc:
-        raise InstagramAPIError("پاسخ نامعتبر از سرویس Meta دریافت شد.") from exc
-
-    if response.status_code >= 400 or "error" in payload:
-        error = payload.get("error", {})
-        code = error.get("code")
-        if code in (100, 803):
-            message = "حساب پیدا نشد یا از طریق Business Discovery قابل دسترسی نیست."
-        elif code in (190,):
-            message = "توکن Meta معتبر نیست یا منقضی شده است."
-        elif code in (10, 200, 2207008):
-            message = "مجوزهای API برای این درخواست کافی نیست."
-        else:
-            message = error.get("message", "درخواست از طرف Meta پذیرفته نشد.")
-        raise InstagramAPIError(message)
-
-    profile = payload.get("business_discovery")
-    if not profile:
-        raise InstagramAPIError("اطلاعات پروفایل در پاسخ API وجود ندارد.")
-    return profile
+def avatar_url(username: str) -> str:
+    return f"{UNAVATAR_BASE}/{username}?fallback=false"
 
 
 @app.get("/")
@@ -76,71 +29,70 @@ def index():
 
 @app.get("/api/profile/<username>")
 def profile(username):
-    username = username.strip().lstrip("@")
+    username = normalize_username(username)
     if not USERNAME_RE.fullmatch(username):
         return jsonify({"error": "نام کاربری معتبر نیست."}), 400
-    try:
-        data = get_profile(username)
-    except InstagramAPIError as exc:
-        return jsonify({"error": str(exc)}), 400
 
     return jsonify({
-        "username": data.get("username", username),
-        "name": data.get("name", ""),
-        "profile_picture_url": data.get("profile_picture_url", ""),
-        "followers_count": data.get("followers_count"),
-        "follows_count": data.get("follows_count"),
-        "media_count": data.get("media_count"),
-        "biography": data.get("biography", ""),
-        "website": data.get("website", ""),
+        "username": username,
+        "profile_picture_url": avatar_url(username),
     })
 
 
 @app.get("/download/<username>")
 def download(username):
-    username = username.strip().lstrip("@")
+    username = normalize_username(username)
     if not USERNAME_RE.fullmatch(username):
         return jsonify({"error": "نام کاربری معتبر نیست."}), 400
-    try:
-        data = get_profile(username)
-    except InstagramAPIError as exc:
-        return jsonify({"error": str(exc)}), 400
-
-    image_url = data.get("profile_picture_url")
-    if not image_url:
-        return jsonify({"error": "لینک تصویر پروفایل در دسترس نیست."}), 404
-
-    parsed = urlparse(image_url)
-    host = (parsed.hostname or "").lower()
-    allowed = host.endswith(".cdninstagram.com") or host.endswith(".fbcdn.net")
-    if parsed.scheme != "https" or not allowed:
-        return jsonify({"error": "میزبان تصویر مورد تأیید نیست."}), 400
 
     try:
-        response = requests.get(image_url, timeout=REQUEST_TIMEOUT, stream=True)
+        response = requests.get(
+            avatar_url(username),
+            headers={"User-Agent": "InstaProfileViewer/1.0"},
+            timeout=REQUEST_TIMEOUT,
+            stream=True,
+            allow_redirects=True,
+        )
         response.raise_for_status()
-        content_type = response.headers.get("Content-Type", "")
+
+        content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
         if not content_type.startswith("image/"):
-            return jsonify({"error": "فایل دریافتی تصویر معتبر نیست."}), 502
-        chunks = []
+            response.close()
+            return jsonify({"error": "برای این نام کاربری تصویر معتبری پیدا نشد."}), 404
+
+        content = BytesIO()
         total = 0
         for chunk in response.iter_content(chunk_size=64 * 1024):
             if not chunk:
                 continue
             total += len(chunk)
-            if total > 10 * 1024 * 1024:
+            if total > MAX_IMAGE_SIZE:
+                response.close()
                 return jsonify({"error": "حجم تصویر بیش از حد مجاز است."}), 413
-            chunks.append(chunk)
-        content = b"".join(chunks)
-    except requests.RequestException:
-        return jsonify({"error": "دریافت تصویر از سرویس Meta ناموفق بود."}), 502
+            content.write(chunk)
+        response.close()
 
-    return send_file(
-        BytesIO(content),
-        mimetype=content_type,
-        as_attachment=True,
-        download_name=f"{username}_profile.jpg",
-    )
+        if total == 0:
+            return jsonify({"error": "تصویر پروفایل خالی دریافت شد."}), 404
+
+        content.seek(0)
+        extension = guess_extension(content_type) or ".jpg"
+        if extension == ".jpe":
+            extension = ".jpg"
+
+        return send_file(
+            content,
+            mimetype=content_type,
+            as_attachment=True,
+            download_name=f"{username}_profile{extension}",
+        )
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else 502
+        if status == 404:
+            return jsonify({"error": "تصویر این پروفایل پیدا نشد یا قابل‌دسترسی نیست."}), 404
+        return jsonify({"error": "سرویس دریافت تصویر فعلاً پاسخ‌گو نیست. کمی بعد دوباره تلاش کن."}), 502
+    except requests.RequestException:
+        return jsonify({"error": "ارتباط با سرویس دریافت تصویر برقرار نشد. دوباره تلاش کن."}), 502
 
 
 @app.errorhandler(413)
@@ -149,5 +101,7 @@ def too_large(_error):
 
 
 if __name__ == "__main__":
+    import os
+
     port = int(os.getenv("PORT", "5000"))
     app.run(host="0.0.0.0", port=port, debug=False)
