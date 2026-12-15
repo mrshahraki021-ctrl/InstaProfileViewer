@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111827">
-  <meta name="description" content="مشاهده و دانلود عکس پروفایل عمومی اینستاگرام با نام کاربری">
-  <title>InstaProfileViewer | عکس پروفایل اینستاگرام</title>
+  <meta name="description" content="مشاهده عکس پروفایل عمومی و بررسی اتصال حساب حرفه‌ای اینستاگرام از طریق Zernio">
+  <title>InstaProfileViewer | ابزار اینستاگرام</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,58 +14,38 @@
 <body>
   <main class="page-shell">
     <nav class="topbar">
-      <a class="brand" href="/" aria-label="صفحه اصلی">
-        <span class="brand-mark">IP</span>
-        <span>InstaProfile<span class="brand-light">Viewer</span></span>
-      </a>
-      <span class="topbar-note">مشاهده و دریافت عکس پروفایل</span>
+      <a class="brand" href="/" aria-label="صفحه اصلی"><span class="brand-mark">IP</span><span>InstaProfile<span class="brand-light">Viewer</span></span></a>
+      <span class="topbar-note">ابزار مشاهده و تحلیل اینستاگرام</span>
     </nav>
-
     <section class="hero">
       <div class="eyebrow"><span class="status-dot"></span> ساده و سریع</div>
-      <h1>عکس پروفایل اینستاگرام را<br><span>مشاهده و دانلود کن</span></h1>
-      <p class="intro">نام کاربری حساب موردنظر را وارد کن تا تصویر پروفایل در دسترس نمایش داده شود.</p>
-
+      <h1>ابزارهای اینستاگرام<br><span>در یک داشبورد</span></h1>
+      <p class="intro">عکس پروفایل حساب‌های عمومی را مشاهده کن یا اتصال حساب حرفه‌ای خودت را از طریق Zernio بررسی کن.</p>
       <form id="search-form" class="search-form">
         <label class="sr-only" for="username">نام کاربری اینستاگرام</label>
         <span class="at-symbol">@</span>
         <input id="username" name="username" type="text" placeholder="نام کاربری اینستاگرام" autocomplete="off" maxlength="30" required>
-        <button id="search-button" type="submit">
-          <span class="button-label">نمایش عکس</span>
-          <span class="button-spinner" aria-hidden="true"></span>
-        </button>
+        <button id="search-button" type="submit"><span class="button-label">نمایش عکس</span><span class="button-spinner" aria-hidden="true"></span></button>
       </form>
-      <p class="hint">نیازی به رمز عبور یا اتصال حساب اینستاگرام نیست.</p>
-
+      <p class="hint">برای مشاهده عکس پروفایل عمومی، نیازی به رمز عبور نیست.</p>
       <div id="message" class="message" role="status" aria-live="polite" hidden></div>
-
       <section id="result" class="result-card" aria-live="polite" hidden>
-        <div class="profile-head">
-          <img id="avatar" class="avatar" src="" alt="تصویر پروفایل اینستاگرام">
-          <div class="profile-title">
-            <h2>تصویر پروفایل</h2>
-            <p id="profile-username"></p>
-          </div>
-        </div>
-        <a id="download-link" class="download-link" href="#">
-          <span>دانلود تصویر پروفایل</span><span aria-hidden="true">↓</span>
-        </a>
+        <div class="profile-head"><img id="avatar" class="avatar" src="" alt="تصویر پروفایل اینستاگرام"><div class="profile-title"><h2>تصویر پروفایل</h2><p id="profile-username"></p></div></div>
+        <a id="download-link" class="download-link" href="#"><span>دانلود تصویر پروفایل</span><span aria-hidden="true">↓</span></a>
       </section>
     </section>
-
-    <section class="notice">
-      <div class="notice-icon">i</div>
-      <div>
-        <h3>درباره دسترسی و محدودیت‌ها</h3>
-        <p>دریافت تصویر از اطلاعات عمومی اینستاگرام انجام می‌شود و به API رسمی Meta وابسته نیست. فقط حساب‌های عمومی قابل‌دسترسی هستند؛ اینستاگرام ممکن است درخواست‌های ناشناس را موقتاً محدود کند.</p>
+    <section class="zernio-panel" aria-labelledby="zernio-title">
+      <div class="zernio-heading">
+        <div><div class="eyebrow"><span class="status-dot"></span> اتصال API</div><h2 id="zernio-title">تست اتصال Zernio</h2><p>بررسی کلید API، فضای کاری و حساب‌های متصل اینستاگرام</p></div>
+        <button id="zernio-test-button" class="secondary-button" type="button"><span class="button-label">تست اتصال</span><span class="button-spinner" aria-hidden="true"></span></button>
       </div>
+      <div id="zernio-message" class="message" role="status" aria-live="polite" hidden></div>
+      <div id="zernio-result" hidden><div id="zernio-workspace" class="workspace-line"></div><div id="zernio-accounts" class="account-list"></div></div>
+      <p class="zernio-footnote">کلید API فقط روی سرور استفاده می‌شود و به مرورگر ارسال نمی‌شود. این بخش فقط وضعیت اتصال و مجوزها را می‌خواند و هیچ پستی منتشر نمی‌کند.</p>
     </section>
-
-    <footer>
-      <span>InstaProfileViewer</span>
-      <span>فقط تصاویر پروفایل عمومی</span>
-    </footer>
+    <section class="notice"><div class="notice-icon">i</div><div><h3>درباره دسترسی و محدودیت‌ها</h3><p>دریافت عکس پروفایل عمومی و اطلاعات حساب متصل دو قابلیت جدا هستند. Zernio اطلاعات حساب‌هایی را ارائه می‌دهد که به فضای کاری آن متصل شده‌اند؛ این اتصال به معنی دسترسی به اطلاعات هر حساب دلخواه نیست. آمار اینستاگرام نیز به مجوز Analytics و امکانات طرح Zernio وابسته است.</p></div></section>
+    <footer><span>InstaProfileViewer</span><span>اتصال امن از سمت سرور</span></footer>
   </main>
-  <script src="{{ url_for('static', filename='app.js') }}?v=3" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=4" defer></script>
 </body>
 </html>
