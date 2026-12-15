@@ -123,7 +123,7 @@ def zernio_status():
                         "token_valid": (health.get("tokenStatus") or {}).get("valid"),
                         "can_post": permissions.get("canPost"),
                         "can_fetch_analytics": permissions.get("canFetchAnalytics"),
-                        "missing_required": health.get("missingRequired", []),
+                        "missing_required": permissions.get("missingRequired", []),
                         "issues": health.get("issues", []),
                     }
                 except Exception as health_error:
